@@ -21,10 +21,6 @@
         Spiele gegen den Computer oder fordere eine zweite Person
         am selben Gerät heraus.
       </p>
-      <div class="phase-badge">
-        <span class="status-dot" aria-hidden="true"></span>
-        Phase 9 · Designs & Animationen
-      </div>
       {% include "_display_settings.html" %}
       {% with messages = get_flashed_messages() %}
         {% if messages %}
@@ -33,8 +29,15 @@
           </div>
         {% endif %}
       {% endwith %}
+      <label class="mode-selector setting-control" for="game-mode">
+        Spielmodus
+        <select id="game-mode" name="game-mode">
+          <option value="computer">Gegen den Computer</option>
+          <option value="players">Gegen eine Person</option>
+        </select>
+      </label>
       <section class="mode-options" aria-label="Spielmodus auswählen">
-        <form class="mode-panel" action="{{ url_for('start_computer_game') }}" method="post">
+        <form class="mode-panel" data-mode-panel="computer" data-preference-key="computer" action="{{ url_for('start_computer_game') }}" method="post">
           <label for="difficulty">Spieler gegen Computer</label>
           <select id="difficulty" name="difficulty">
             {% for value, label in [
@@ -84,7 +87,7 @@
           <select id="computer-win-length" name="win_length" data-win-length></select>
           <button class="primary-button" type="submit">Spiel starten <span aria-hidden="true">→</span></button>
         </form>
-        <form class="mode-panel" action="{{ url_for('start_game') }}" method="post">
+        <form class="mode-panel" data-mode-panel="players" data-preference-key="players" action="{{ url_for('start_game') }}" method="post">
           <p>Spieler gegen Spieler</p>
           <span class="mode-description">Zwei Personen spielen abwechselnd am selben Gerät.</span>
           <label for="players-player1-name">Name von Spieler 1</label>

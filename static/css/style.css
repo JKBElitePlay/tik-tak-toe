@@ -213,29 +213,6 @@ h1 span {
   line-height: 1.7;
 }
 
-.phase-badge {
-  width: fit-content;
-  margin: 0 auto;
-  padding: 0.65rem 0.9rem;
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  background: var(--active-surface);
-  color: var(--teal-soft);
-  font-size: 0.85rem;
-  font-weight: 650;
-}
-
-.status-dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--teal);
-  box-shadow: 0 0 0.7rem rgb(45 212 191 / 75%);
-}
-
 .next-step {
   margin: 1.5rem 0 0;
   color: var(--muted);
@@ -320,6 +297,16 @@ h1 span {
   text-align: left;
 }
 
+.mode-selector {
+  width: min(100%, 24rem);
+  margin: 1.25rem auto 0;
+  text-align: left;
+}
+
+.mode-selector select {
+  width: 100%;
+}
+
 .mode-panel {
   padding: 1rem;
   display: grid;
@@ -327,6 +314,10 @@ h1 span {
   border: 1px solid var(--border);
   border-radius: 1rem;
   background: var(--panel);
+}
+
+.mode-panel[hidden] {
+  display: none;
 }
 
 .mode-panel label,
@@ -684,6 +675,17 @@ h1 span {
   margin: 0;
 }
 
+.game-actions {
+  width: min(100%, 22rem);
+  margin: 1.25rem auto 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.game-actions form {
+  margin: 0;
+}
+
 .secondary-button {
   border: 1px solid var(--border-strong);
   background: transparent;
@@ -708,11 +710,12 @@ footer {
 
 .confetti-piece {
   position: absolute;
-  top: -1rem;
   width: 0.55rem;
   height: 0.85rem;
   border-radius: 0.12rem;
-  animation: confetti-fall var(--confetti-duration) ease-in both;
+  animation:
+    confetti-burst var(--confetti-duration)
+    cubic-bezier(0.16, 0.72, 0.26, 1) both;
 }
 
 [data-motion="off"] *,
@@ -763,14 +766,21 @@ footer {
   }
 }
 
-@keyframes confetti-fall {
+@keyframes confetti-burst {
   0% {
+    opacity: 0;
+    transform: translate3d(var(--confetti-start-x), 0, 0) rotate(0) scale(0.5);
+  }
+  12% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) rotate(0);
+  }
+  48% {
+    opacity: 1;
+    transform: translate3d(var(--confetti-burst-x), -8vh, 0) rotate(400deg) scale(1);
   }
   100% {
     opacity: 0;
-    transform: translate3d(var(--confetti-drift), 110vh, 0) rotate(720deg);
+    transform: translate3d(var(--confetti-end-x), 28vh, 0) rotate(900deg) scale(0.65);
   }
 }
 

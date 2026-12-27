@@ -266,6 +266,26 @@ def reset_game():
     return redirect(url_for("home"))
 
 
+@app.post("/restart")
+def restart_game():
+    """Startet eine neue Runde mit denselben Spielern und Einstellungen."""
+    current_game = session.get("game")
+    if current_game is None:
+        flash("Starte zuerst ein neues Spiel.")
+        return redirect(url_for("home"))
+
+    session["game"] = _new_game(
+        current_game["mode"],
+        current_game["players"],
+        current_game["symbols"],
+        current_game["colors"],
+        difficulty=current_game.get("difficulty"),
+        board_size=current_game["board_size"],
+        win_length=current_game["win_length"],
+    )
+    return redirect(url_for("game"))
+
+
 def _requested_board_settings() -> tuple[int, int] | None:
     """Liest die Spielfeldwahl und prüft erlaubte Gewinnlängen."""
     try:

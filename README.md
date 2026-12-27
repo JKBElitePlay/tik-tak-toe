@@ -3,7 +3,9 @@
 Eine responsive Tic-Tac-Toe-Webanwendung mit Flask, HTML, CSS, JavaScript und SQLite.
 Sie bietet lokale Partien gegen den Computer oder eine zweite Person, vier KI-Stufen,
 Spielfeldgrößen von 3×3 bis 6×6, Spielerstatistiken, Bestenliste und einen Spielverlauf
-mit den letzten 50 abgeschlossenen Partien.
+mit den letzten 50 abgeschlossenen Partien. Spielmodus, Spielernamen und Spieleinstellungen
+werden im Browser gespeichert; abgeschlossene Runden lassen sich mit denselben Einstellungen
+neu starten.
 
 ## Voraussetzungen
 

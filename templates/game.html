@@ -89,9 +89,14 @@
       </div>
 
       <p class="game-hint">{{ game.win_length }} gleiche Symbole in einer Reihe gewinnen. Ein volles Feld ohne Reihe endet unentschieden.</p>
-      <form class="reset-form" action="{{ url_for('reset_game') }}" method="post" data-confirm-reset>
-        <button class="secondary-button" type="submit">Spiel zurücksetzen</button>
-      </form>
+      <div class="game-actions">
+        <form action="{{ url_for('restart_game') }}" method="post">
+          <button class="primary-button" type="submit">Spiel neu starten</button>
+        </form>
+        <form class="reset-form" action="{{ url_for('reset_game') }}" method="post" data-confirm-reset>
+          <button class="secondary-button" type="submit">Zum Hauptmenü</button>
+        </form>
+      </div>
     </main>
     <footer>Jeder Zug wird geprüft, bevor er gesetzt wird.</footer>
   </body>

@@ -103,7 +103,10 @@ class TwoPlayerGameTests(unittest.TestCase):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Zu zweit spielen", response.data)
-        self.assertIn(b"Phase 9", response.data)
+        self.assertNotIn(b"Phase", response.data)
+        self.assertIn(b'id="game-mode"', response.data)
+        self.assertIn(b'data-mode-panel="computer"', response.data)
+        self.assertIn(b'data-mode-panel="players"', response.data)
         self.assertIn(b'id="display-theme"', response.data)
         self.assertIn(b'id="animations-enabled"', response.data)
         self.assertIn(b'<option value="dark" selected>Dunkel</option>', response.data)
@@ -112,6 +115,68 @@ class TwoPlayerGameTests(unittest.TestCase):
         self.assertEqual(game_response.status_code, 200)
         self.assertIn(b"Spieler 1 ist am Zug", game_response.data)
         self.assertEqual(game_response.data.count(b'data-index="'), 9)
+
+    def test_restart_starts_fresh_game_with_the_same_players_and_settings(self):
+        self.client.post(
+            "/start",
+            data={
+                "player1_name": "Maya",
+                "player2_name": "Max",
+                "player1_symbol": "★",
+                "player2_symbol": "●",
+                "player1_color": "purple",
+                "player2_color": "yellow",
+                "board_size": "5",
+                "win_length": "4",
+            },
+        )
+        self.client.post("/move/0")
+
+        with self.client.session_transaction() as browser_session:
+            previous_game = browser_session["game"]
+
+        response = self.client.post("/restart", follow_redirects=True)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Spiel neu starten", response.data)
+        with self.client.session_transaction() as browser_session:
+            restarted_game = browser_session["game"]
+        self.assertNotEqual(restarted_game["game_id"], previous_game["game_id"])
+        self.assertEqual(restarted_game["board"], [None] * 25)
+        self.assertEqual(restarted_game["players"], ["Maya", "Max"])
+        self.assertEqual(restarted_game["symbols"], ["★", "●"])
+        self.assertEqual(restarted_game["colors"], ["purple", "yellow"])
+        self.assertEqual(restarted_game["mode"], "players")
+        self.assertEqual(restarted_game["board_size"], 5)
+        self.assertEqual(restarted_game["win_length"], 4)
+
+    def test_restart_preserves_computer_game_difficulty(self):
+        self.client.post(
+            "/start/computer",
+            data={
+                "difficulty": "experte",
+                "player1_name": "Maya",
+                "player2_name": "Bot",
+                "board_size": "4",
+                "win_length": "4",
+            },
+        )
+        self.client.post("/move/0")
+
+        with self.client.session_transaction() as browser_session:
+            previous_game = browser_session["game"]
+
+        self.client.post("/restart")
+
+        with self.client.session_transaction() as browser_session:
+            restarted_game = browser_session["game"]
+        self.assertNotEqual(restarted_game["game_id"], previous_game["game_id"])
+        self.assertEqual(restarted_game["board"], [None] * 16)
+        self.assertEqual(restarted_game["players"], ["Maya", "Bot"])
+        self.assertEqual(restarted_game["mode"], "computer")
+        self.assertEqual(restarted_game["difficulty"], "experte")
+        self.assertEqual(restarted_game["board_size"], 4)
+        self.assertEqual(restarted_game["win_length"], 4)
 
     def test_valid_move_places_symbol_and_changes_turn(self):
         self.start_game()

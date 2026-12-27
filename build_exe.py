@@ -25,7 +25,7 @@ def main() -> None:
             "--distpath",
             str(PROJECT_ROOT / "dist"),
             "--workpath",
-            str(PROJECT_ROOT / "build"),
+            str(PROJECT_ROOT / "build" / "pyinstaller-work"),
             "--specpath",
             str(PROJECT_ROOT / "build"),
             "--add-data",
