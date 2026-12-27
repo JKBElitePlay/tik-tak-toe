@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <title>Mein TicTacToe</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/preferences.js') }}" defer></script>
+  </head>
+  <body>
+    <main class="welcome-card">
+      <div class="game-mark" aria-hidden="true">
+        <span>X</span><span></span><span>O</span>
+        <span></span><span>X</span><span></span>
+        <span>O</span><span></span><span>X</span>
+      </div>
+      <p class="eyebrow">WÄHLE DEINEN SPIELMODUS</p>
+      <h1>Mein <span>TicTacToe</span></h1>
+      <p class="intro">
+        Spiele gegen den Computer oder fordere eine zweite Person
+        am selben Gerät heraus.
+      </p>
+      <div class="phase-badge">
+        <span class="status-dot" aria-hidden="true"></span>
+        Phase 9 · Designs & Animationen
+      </div>
+      {% include "_display_settings.html" %}
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div class="flash-message" role="alert">
+            {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      <section class="mode-options" aria-label="Spielmodus auswählen">
+        <form class="mode-panel" action="{{ url_for('start_computer_game') }}" method="post">
+          <label for="difficulty">Spieler gegen Computer</label>
+          <select id="difficulty" name="difficulty">
+            {% for value, label in [
+              ("leicht", "Leicht"),
+              ("mittel", "Mittel"),
+              ("schwer", "Schwer"),
+              ("experte", "Experte")
+            ] %}
+              <option value="{{ value }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+          <label for="computer-player1-name">Dein Name</label>
+          <input id="computer-player1-name" name="player1_name" maxlength="20" required placeholder="z. B. Alex">
+          <label for="computer-player2-name">Name des Computers</label>
+          <input id="computer-player2-name" name="player2_name" maxlength="20" required value="Computer">
+          <label for="computer-player1-symbol">Dein Symbol</label>
+          <select id="computer-player1-symbol" name="player1_symbol" data-player-symbol>
+            {% for value, label in symbols %}
+              <option value="{{ value }}"{% if value == "X" %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <label for="computer-player1-color">Deine Farbe</label>
+          <select id="computer-player1-color" name="player1_color">
+            {% for value, label in colors %}
+              <option value="{{ value }}"{% if value == "blue" %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <label for="computer-player2-symbol">Computer-Symbol</label>
+          <select id="computer-player2-symbol" name="player2_symbol" data-player-symbol>
+            {% for value, label in symbols %}
+              <option value="{{ value }}"{% if value == "O" %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <label for="computer-player2-color">Computer-Farbe</label>
+          <select id="computer-player2-color" name="player2_color">
+            {% for value, label in colors %}
+              <option value="{{ value }}"{% if value == "red" %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <label for="computer-board-size">Spielfeldgröße</label>
+          <select id="computer-board-size" name="board_size" data-board-size data-win-target="computer-win-length">
+            {% for size in (3, 4, 5, 6) %}
+              <option value="{{ size }}">{{ size }} × {{ size }}</option>
+            {% endfor %}
+          </select>
+          <label for="computer-win-length">Symbole zum Gewinnen</label>
+          <select id="computer-win-length" name="win_length" data-win-length></select>
+          <button class="primary-button" type="submit">Spiel starten <span aria-hidden="true">→</span></button>
+        </form>
+        <form class="mode-panel" action="{{ url_for('start_game') }}" method="post">
+          <p>Spieler gegen Spieler</p>
+          <span class="mode-description">Zwei Personen spielen abwechselnd am selben Gerät.</span>
+          <label for="players-player1-name">Name von Spieler 1</label>
+          <input id="players-player1-name" name="player1_name" maxlength="20" required placeholder="z. B. Thomas">
+          <label for="players-player2-name">Name von Spieler 2</label>
+          <input id="players-player2-name" name="player2_name" maxlength="20" required placeholder="z. B. Lisa">
+          <label for="players-player1-symbol">Symbol von Spieler 1</label>
+          <select id="players-player1-symbol" name="player1_symbol" data-player-symbol>
+            {% for value, label in symbols %}
+              <option value="{{ value }}"{% if value == "X" %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <label for="players-player1-color">Farbe von Spieler 1</label>
+          <select id="players-player1-color" name="player1_color">
+            {% for value, label in colors %}
+              <option value="{{ value }}"{% if value == "blue" %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <label for="players-player2-symbol">Symbol von Spieler 2</label>
+          <select id="players-player2-symbol" name="player2_symbol" data-player-symbol>
+            {% for value, label in symbols %}
+              <option value="{{ value }}"{% if value == "O" %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <label for="players-player2-color">Farbe von Spieler 2</label>
+          <select id="players-player2-color" name="player2_color">
+            {% for value, label in colors %}
+              <option value="{{ value }}"{% if value == "red" %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <label for="players-board-size">Spielfeldgröße</label>
+          <select id="players-board-size" name="board_size" data-board-size data-win-target="players-win-length">
+            {% for size in (3, 4, 5, 6) %}
+              <option value="{{ size }}">{{ size }} × {{ size }}</option>
+            {% endfor %}
+          </select>
+          <label for="players-win-length">Symbole zum Gewinnen</label>
+          <select id="players-win-length" name="win_length" data-win-length></select>
+          <button class="secondary-button" type="submit">Zu zweit spielen</button>
+        </form>
+      </section>
+      <p class="next-step">Spieler 1 spielt X · Spieler 2 oder Computer spielt O</p>
+      <a class="statistics-link" href="{{ url_for('statistics') }}">Statistiken ansehen</a>
+    </main>
+    <footer>Ein kleines Spiel mit großen Möglichkeiten.</footer>
+    <script src="{{ url_for('static', filename='js/setup.js') }}" defer></script>
+  </body>
+</html>

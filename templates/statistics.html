@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <title>Statistiken · Mein TicTacToe</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/preferences.js') }}" defer></script>
+  </head>
+  <body>
+    <main class="statistics-card welcome-card">
+      <a class="back-link" href="{{ url_for('home') }}">← Hauptmenü</a>
+      {% include "_display_settings.html" %}
+      <p class="eyebrow">DEINE SPIELERGEBNISSE</p>
+      <h1>Statistiken<span>.</span></h1>
+      <p class="intro">Abgeschlossene Partien werden dauerhaft in der lokalen SQLite-Datenbank gespeichert.</p>
+
+      {% if player_statistics %}
+        <div class="table-scroll">
+          <table>
+            <caption>Übersicht nach Spieler</caption>
+            <thead>
+              <tr>
+                <th scope="col">Spieler</th>
+                <th scope="col">Spiele</th>
+                <th scope="col">Siege</th>
+                <th scope="col">Niederlagen</th>
+                <th scope="col">Unentschieden</th>
+                <th scope="col">Siegquote</th>
+                <th scope="col">Aktuelle Serie</th>
+                <th scope="col">Längste Serie</th>
+                <th scope="col">Computer-Serie</th>
+                <th scope="col">Computer-Rekord</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in player_statistics %}
+                <tr>
+                  <th scope="row">{{ row.player_name }}</th>
+                  <td>{{ row.games }}</td>
+                  <td>{{ row.wins }}</td>
+                  <td>{{ row.losses }}</td>
+                  <td>{{ row.draws }}</td>
+                  <td>{{ row.win_rate }} %</td>
+                  <td>{{ row.current_streak }}</td>
+                  <td>{{ row.longest_streak }}</td>
+                  <td>{{ row.computer_current_streak }}</td>
+                  <td>{{ row.computer_longest_streak }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <caption>Aufschlüsselung nach Gegner und Spiel</caption>
+            <thead>
+              <tr>
+                <th scope="col">Spieler</th>
+                <th scope="col">Gegner</th>
+                <th scope="col">Modus</th>
+                <th scope="col">Schwierigkeit</th>
+                <th scope="col">Feld / Gewinnlänge</th>
+                <th scope="col">Spiele</th>
+                <th scope="col">Siege</th>
+                <th scope="col">Niederlagen</th>
+                <th scope="col">Unentschieden</th>
+                <th scope="col">Aktuelle Serie</th>
+                <th scope="col">Serienrekord</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in detailed_statistics %}
+                <tr>
+                  <th scope="row">{{ row.player_name }}</th>
+                  <td>{{ row.opponent_name }}</td>
+                  <td>{{ "Spieler gegen Computer" if row.mode == "computer" else "Spieler gegen Spieler" }}</td>
+                  <td>{{ row.difficulty or "—" }}</td>
+                  <td>{{ row.board_size }}×{{ row.board_size }} / {{ row.win_length }}</td>
+                  <td>{{ row.games }}</td>
+                  <td>{{ row.wins }}</td>
+                  <td>{{ row.losses }}</td>
+                  <td>{{ row.draws }}</td>
+                  <td>{{ row.current_streak }}</td>
+                  <td>{{ row.longest_streak }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <caption>Bestenliste</caption>
+            <thead>
+              <tr>
+                <th scope="col">Platz</th>
+                <th scope="col">Spieler</th>
+                <th scope="col">Siege</th>
+                <th scope="col">Siegquote</th>
+                <th scope="col">Aktuelle Serie</th>
+                <th scope="col">Längste Serie</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in leaderboard %}
+                <tr>
+                  <td>{{ loop.index }}</td>
+                  <th scope="row">{{ row.player_name }}</th>
+                  <td>{{ row.wins }}</td>
+                  <td>{{ row.win_rate }} %</td>
+                  <td>{{ row.current_streak }}</td>
+                  <td>{{ row.longest_streak }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <caption>Spielverlauf · letzte 50 Partien</caption>
+            <thead>
+              <tr>
+                <th scope="col">Abgeschlossen (UTC)</th>
+                <th scope="col">Spieler</th>
+                <th scope="col">Modus</th>
+                <th scope="col">Schwierigkeit</th>
+                <th scope="col">Feld / Gewinnlänge</th>
+                <th scope="col">Ergebnis</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in game_history %}
+                <tr>
+                  <td>
+                    <time datetime="{{ row.completed_at }}">{{ row.completed_at[:19].replace("T", " ") }}</time>
+                  </td>
+                  <td>{{ row.players }}</td>
+                  <td>{{ "Spieler gegen Computer" if row.mode == "computer" else "Spieler gegen Spieler" }}</td>
+                  <td>{{ difficulty_labels.get(row.difficulty, "—") }}</td>
+                  <td>{{ row.board_size }}×{{ row.board_size }} / {{ row.win_length }}</td>
+                  <td>
+                    {% if row.winner_name %}{{ row.winner_name }} hat gewonnen{% else %}Unentschieden{% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="empty-statistics">Noch keine abgeschlossenen Spiele. Starte eine Runde und deine Ergebnisse erscheinen hier.</p>
+      {% endif %}
+    </main>
+    <footer>Die Statistiken bleiben auf diesem Gerät gespeichert.</footer>
+  </body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <title>Spielrunde · Mein TicTacToe</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/game.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/preferences.js') }}" defer></script>
+  </head>
+  <body>
+    <div class="confetti-layer" aria-hidden="true"></div>
+    <main class="game-card welcome-card">
+      <a class="back-link" href="{{ url_for('home') }}">← Hauptmenü</a>
+      {% include "_display_settings.html" %}
+      <p class="eyebrow">SPIELRUNDE · {{ game.board_size }} × {{ game.board_size }}{% if game.mode == "computer" %} · GEGEN COMPUTER{% endif %}</p>
+      <p class="difficulty-badge">
+        Gewinn mit {{ game.win_length }} in einer Reihe
+        {% if game.mode == "computer" %} · Schwierigkeit: {{ difficulty_label }}{% endif %}
+      </p>
+      <h1>{% if result.is_over %}Runde beendet{% else %}Dein Zug{% endif %}<span>.</span></h1>
+
+      <section class="players" aria-label="Spieler und Zugstatus">
+        {% for player_index in range(2) %}
+          <div class="player-card{% if game.turn == player_index and not result.is_over %} is-active{% endif %}"
+               style="--player-color: {{ player_color_values[game.colors[player_index]] }}"
+               {% if game.turn == player_index and not result.is_over %}aria-current="step"{% endif %}>
+            <span class="player-symbol player-symbol-{{ player_index }}">
+              {{ game.symbols[player_index] }}
+            </span>
+            <span class="player-details">
+              <span class="player-name">{{ game.players[player_index] }}</span>
+              <span class="player-label">
+                {% if player_index == 1 and game.mode == "computer" %}
+                  Computer · {{ difficulty_label }}
+                {% else %}
+                  Spielt mit {{ game.symbols[player_index] }}
+                {% endif %}
+              </span>
+            </span>
+            {% if game.turn == player_index and not result.is_over %}
+              <span class="turn-indicator">Am Zug</span>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </section>
+
+      {% if result.winner %}
+        <p class="result-banner winner-banner" role="status" data-completed-game-id="{{ game.game_id }}">
+          {{ winner_name }} hat gewonnen!
+          <span class="current-symbol" style="--player-color: {{ player_color_values[game.colors[game.symbols.index(result.winner)]] }}">{{ result.winner }}</span>
+        </p>
+      {% elif result.is_draw %}
+        <p class="result-banner draw-banner" role="status">Unentschieden – gut gespielt!</p>
+      {% else %}
+        <p class="turn-message" role="status">
+          {{ game.players[game.turn] }} ist am Zug
+          <span class="current-symbol" style="--player-color: {{ player_color_values[game.colors[game.turn]] }}">{{ game.symbols[game.turn] }}</span>
+        </p>
+      {% endif %}
+
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div class="flash-message" role="alert">
+            {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <div class="board" role="group" aria-label="{{ game.board_size }} mal {{ game.board_size }} Tic-Tac-Toe-Spielfeld" style="--board-size: {{ game.board_size }}">
+        {% for index in range(game.board_size * game.board_size) %}
+          {% set symbol = game.board[index] %}
+          {% set is_winning_cell = result.winning_line and index in result.winning_line %}
+          <form action="{{ url_for('make_move', index=index) }}" method="post">
+            <button
+              class="cell{% if symbol %} occupied{% endif %}{% if game.get('last_move') == index %} is-latest{% endif %}{% if is_winning_cell %} is-winning{% endif %}"
+              type="submit"
+              aria-label="Zeile {{ index // game.board_size + 1 }}, Spalte {{ index % game.board_size + 1 }}{% if symbol %}: {{ symbol }}{% else %}: leer{% endif %}{% if is_winning_cell %}, Teil der Gewinnreihe{% endif %}"
+              data-index="{{ index }}"
+              {% if symbol %}style="--player-color: {{ player_color_values[game.colors[game.symbols.index(symbol)]] }}"{% endif %}
+              {% if symbol %}data-symbol="{{ symbol }}"{% endif %}
+              {% if symbol or result.is_over %}disabled{% endif %}
+              {% if is_winning_cell %}data-winning="true"{% endif %}>
+              {{ symbol or "" }}
+            </button>
+          </form>
+        {% endfor %}
+      </div>
+
+      <p class="game-hint">{{ game.win_length }} gleiche Symbole in einer Reihe gewinnen. Ein volles Feld ohne Reihe endet unentschieden.</p>
+      <form class="reset-form" action="{{ url_for('reset_game') }}" method="post" data-confirm-reset>
+        <button class="secondary-button" type="submit">Spiel zurücksetzen</button>
+      </form>
+    </main>
+    <footer>Jeder Zug wird geprüft, bevor er gesetzt wird.</footer>
+  </body>
+</html>
